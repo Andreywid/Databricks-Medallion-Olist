@@ -1,0 +1,34 @@
+resources:
+  jobs:
+    olist_medallion_pipeline:
+      name: olist_medallion_pipeline
+      schedule:
+        quartz_cron_expression: 10 0 13 * * ?
+        timezone_id: America/Sao_Paulo
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: bronze_ingestion
+          notebook_task:
+            notebook_path: /Workspace/Users/andreywid@gmail.com/Databricks-Medallion-Olist/notebooks/Atividade_land_to_bronze
+            base_parameters:
+              catalogo: workspace
+            source: WORKSPACE
+        - task_key: silver_transformation
+          depends_on:
+            - task_key: bronze_ingestion
+          notebook_task:
+            notebook_path: /Workspace/Users/andreywid@gmail.com/Databricks-Medallion-Olist/notebooks/Atividade_bronze_to_silver
+            base_parameters:
+              catalogo: workspace
+            source: WORKSPACE
+        - task_key: gold_business_marts
+          depends_on:
+            - task_key: silver_transformation
+          notebook_task:
+            notebook_path: /Workspace/Users/andreywid@gmail.com/Databricks-Medallion-Olist/notebooks/Atividade_silver_to_gold
+            base_parameters:
+              catalogo: workspace
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
